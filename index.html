@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VoiceMeds — Voice Medicine Companion</title>
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F5F9;
+      --text: #0F172A;
+      --muted: #334155;
+      --primary: #0D5C63;
+      --primary-dark: #094348;
+      --primary-light: #E6F4F5;
+      --success: #15803D;
+      --success-bg: #DCFCE7;
+      --warning: #B45309;
+      --warning-bg: #FEF3C7;
+      --danger: #B91C1C;
+      --danger-bg: #FEE2E2;
+      --border: #CBD5E1;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #E2E8F0;
+      color: var(--text);
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 22px;
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 32px rgba(15, 23, 42, 0.14);
+    }
+
+    /* Header */
+    .top-bar {
+      background: var(--primary);
+      color: #FFFFFF;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 16px;
+      opacity: 0.92;
+      font-weight: 500;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 46px;
+    }
+
+    .pill-btn.active {
+      background: #FFFFFF;
+      color: var(--primary);
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #FFFFFF;
+      border-bottom: 2px solid var(--border);
+      position: sticky;
+      top: 74px;
+      z-index: 25;
+    }
+
+    .nav-tab {
+      background: #FFFFFF;
+      color: var(--muted);
+      border: none;
+      border-bottom: 4px solid transparent;
+      padding: 12px 4px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 58px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      position: relative;
+    }
+
+    .nav-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      background: var(--danger);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      min-width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+    }
+
+    /* Offline / Sync Banner */
+    .status-banner {
+      padding: 12px 16px;
+      font-size: 19px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .status-banner.offline {
+      background: #1E293B;
+      color: #FDE68A;
+    }
+
+    .status-banner.syncing {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Main Content Area */
+    .main-content {
+      flex: 1;
+      padding: 16px 16px 136px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Cards & Typography */
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-highlight {
+      border: 3px solid var(--primary);
+      background: #FFFFFF;
+    }
+
+    .card-danger {
+      border: 4px solid var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .card-success {
+      border: 4px solid var(--success);
+      background: var(--success-bg);
+    }
+
+    .card-warning {
+      border: 3px solid var(--warning);
+      background: var(--warning-bg);
+    }
+
+    .med-name-24pt {
+      font-size: 24pt;
+      line-height: 1.2;
+      font-weight: 800;
+      color: var(--text);
+      margin: 6px 0;
+      word-break: break-word;
+    }
+
+    .large-prompt {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 10px 0;
+    }
+
+    .sub-text {
+      font-size: 20px;
+      color: var(--muted);
+      margin: 4px 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .badge-taken {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 2px solid var(--success);
+    }
+
+    .badge-pending {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border: 2px solid var(--warning);
+    }
+
+    .badge-missed {
+      background: var(--danger);
+      color: #FFFFFF;
+      border: 2px solid #7F1D1D;
+    }
+
+    .badge-food {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 2px solid var(--primary);
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      min-height: 62px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 2px solid transparent;
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-decoration: none;
+      text-align: center;
+      transition: transform 0.08s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #FFFFFF;
+    }
+
+    .btn-warning {
+      background: var(--warning);
+      color: #FFFFFF;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-outline {
+      background: #FFFFFF;
+      color: var(--text);
+      border: 3px solid var(--text);
+    }
+
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Transcript Box */
+    .transcript-box {
+      background: #0F172A;
+      color: #F8FAFC;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .transcript-label {
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94A3B8;
+      font-weight: 700;
+    }
+
+    .transcript-utterance {
+      font-size: 24px;
+      font-weight: 700;
+      color: #38BDF8;
+    }
+
+    .transcript-reply {
+      font-size: 22px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    /* Undo Bar */
+    .undo-bar {
+      background: #FEF3C7;
+      border: 3px solid #D97706;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .undo-btn {
+      background: #0F172A;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 54px;
+      white-space: nowrap;
+    }
+
+    /* Bottom Mic Dock */
+    .mic-dock {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: linear-gradient(180deg, rgba(250, 248, 245, 0) 0%, #FAF8F5 24%);
+      padding: 16px 16px 18px 16px;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mic-btn {
+      width: 100%;
+      min-height: 78px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #FFFFFF;
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 8px 24px rgba(13, 92, 99, 0.38);
+      font-size: 24px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .mic-btn.listening {
+      background: var(--danger);
+      animation: pulse-mic 1.2s infinite;
+    }
+
+    @keyframes pulse-mic {
+      0% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.55); }
+      70% { box-shadow: 0 0 0 18px rgba(185, 28, 28, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0); }
+    }
+
+    .typed-fallback {
+      display: flex;
+      gap: 8px;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 56px;
+      padding: 12px 14px;
+      font-size: 22px;
+      border: 3px solid var(--text);
+      border-radius: 14px;
+      background: #FFFFFF;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    .select-input {
+      width: 100%;
+      min-height: 56px;
+      padding: 10px 14px;
+      font-size: 22px;
+      border: 3px solid var(--text);
+      border-radius: 14px;
+      background: #FFFFFF;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    /* Demo & Test Drawer */
+    .demo-drawer {
+      background: #0F172A;
+      color: #F8FAFC;
+      padding: 14px 16px;
+      border-bottom: 3px solid #38BDF8;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .demo-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .demo-chip {
+      background: #1E293B;
+      color: #F8FAFC;
+      border: 2px solid #475569;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .demo-chip.accent {
+      background: #0D5C63;
+      border-color: #2DD4BF;
+    }
+
+    .demo-chip.warn {
+      background: #7C2D12;
+      border-color: #FB923C;
+    }
+
+    /* Caregiver Alert Feed */
+    .alert-msg {
+      background: #FFFFFF;
+      border-left: 6px solid var(--danger);
+      border-radius: 12px;
+      padding: 14px;
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .alert-msg.symptom {
+      border-left-color: var(--warning);
+    }
+
+    .alert-msg.info {
+      border-left-color: var(--success);
+    }
+
+    .alert-meta {
+      font-size: 16px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .disclaimer-box {
+      background: #FEF3C7;
+      border: 2px solid #B45309;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 20px;
+      font-weight: 800;
+      color: #78350F;
+    }
+
+    .toast-msg {
+      position: fixed;
+      top: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 440px;
+      width: calc(100% - 32px);
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: 20px;
+      font-weight: 700;
+      z-index: 60;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-title">VoiceMeds</span>
+        <span class="brand-sub" id="header-patient-sub">Patient Companion</span>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="pill-btn" id="btn-toggle-demo">Demo / Test</button>
+      </div>
+    </header>
+
+    <!-- Collapsible Demo & Accent Simulator Drawer -->
+    <section class="demo-drawer hidden" id="demo-drawer" aria-label="Demo and Accent Test Controls">
+      <div style="font-size:18px; font-weight:800; color:#38BDF8;">
+        Hackathon Demo &amp; Regional Accent Tester
+      </div>
+      <div class="demo-chip-row">
+        <button type="button" class="demo-chip accent" id="btn-run-demo">Run Full Demo Flow</button>
+        <button type="button" class="demo-chip" id="btn-sim-reminder">Trigger Due Reminder</button>
+        <button type="button" class="demo-chip warn" id="btn-sim-2hr">Simulate +2h Missed</button>
+        <button type="button" class="demo-chip" id="btn-toggle-offline">Toggle Offline</button>
+        <button type="button" class="demo-chip" id="btn-reset-day">Reset Today</button>
+      </div>
+      <div style="font-size:16px; color:#CBD5E1; font-weight:700;">Test Accent &amp; Intent Utterances:</div>
+      <div class="demo-chip-row" id="accent-chips">
+        <button type="button" class="demo-chip" data-utterance="हाँ मैंने दवाई ले ली">Hindi: ले ली</button>
+        <button type="button" class="demo-chip" data-utterance="Haan babua dawaiya kha leli">Bihari: kha leli</button>
+        <button type="button" class="demo-chip" data-utterance="Hanji dawai lai layi aa">Punjabi: lai layi</button>
+        <button type="button" class="demo-chip" data-utterance="Ho goli ghetli">Marathi: ghetli</button>
+        <button type="button" class="demo-chip" data-utterance="Yes ma I took Matformin">South Indian + Fuzzy</button>
+        <button type="button" class="demo-chip" data-utterance="I took one">Took One (A/B)</button>
+        <button type="button" class="demo-chip" data-utterance="Abhi nahi li">Not Yet (Snooze)</button>
+        <button type="button" class="demo-chip" data-utterance="I feel dizzy">Dizzy (Symptom)</button>
+        <button type="button" class="demo-chip warn" data-utterance="Chest pain">Chest Pain (112)</button>
+        <button type="button" class="demo-chip" data-utterance="Tell me today's summary">Summary</button>
+        <button type="button" class="demo-chip" data-utterance="zzz unclear noise" data-lowconf="1">Low-Conf Noise</button>
+      </div>
+    </section>
+
+    <!-- Navigation -->
+    <nav class="nav-tabs" aria-label="Main Screens">
+      <button type="button" class="nav-tab active" data-screen="home" id="tab-home">Home</button>
+      <button type="button" class="nav-tab" data-screen="confirm" id="tab-confirm">Confirm</button>
+      <button type="button" class="nav-tab" data-screen="caregiver" id="tab-caregiver">
+        Caregiver
+        <span class="nav-badge hidden" id="caregiver-missed-badge">0</span>
+      </button>
+      <button type="button" class="nav-tab" data-screen="setup" id="tab-setup">Setup</button>
+    </nav>
+
+    <!-- Offline / Sync Status Banner -->
+    <div class="status-banner offline hidden" id="offline-banner">
+      <span id="offline-banner-text">Offline. Your record is saved</span>
+      <span id="sync-queue-count" style="font-size:17px;">0 queued</span>
+    </div>
+
+    <!-- Main Screens -->
+    <main class="main-content">
+      <!-- SCREEN 1: PATIENT HOME -->
+      <section class="screen active" id="screen-home">
+        <!-- 60-second Undo Banner -->
+        <div class="undo-bar hidden" id="undo-bar">
+          <div>
+            <div style="font-weight:800; font-size:20px;" id="undo-label">Dose logged</div>
+            <div style="font-size:17px;" id="undo-timer">60s to undo</div>
+          </div>
+          <button type="button" class="undo-btn" id="btn-undo">Undo</button>
+        </div>
+
+        <!-- Active Due / Reminder Card -->
+        <div class="card card-highlight" id="home-reminder-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="badge badge-pending" id="home-due-badge">Next Dose</span>
+            <span class="badge badge-food" id="home-due-food">With food</span>
+          </div>
+          <div class="med-name-24pt" id="home-due-med">Metformin 500mg</div>
+          <p class="large-prompt" id="home-due-prompt">
+            Hello Ramesh. It is time for Metformin, 500mg. Have you taken it?
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+            <button type="button" class="btn btn-primary" id="btn-play-reminder" style="min-height:56px;">
+              Play Reminder Aloud
+            </button>
+          </div>
+        </div>
+
+        <!-- Voice Utterance & Reply Transcript -->
+        <div class="transcript-box" id="transcript-box">
+          <div class="transcript-label">Voice Transcript</div>
+          <div class="transcript-utterance" id="transcript-user">Tap the mic below and speak...</div>
+          <div class="transcript-reply" id="transcript-app">Ready in Hindi, Hinglish, or English.</div>
+        </div>
+
+        <!-- Typed Input Fallback (always usable, auto-focused when Web Speech unavailable) -->
+        <div class="card" id="typed-card">
+          <div style="font-size:18px; font-weight:800; margin-bottom:8px;" id="speech-support-note">
+            Type or Speak Your Answer
+          </div>
+          <div class="typed-fallback">
+            <input type="text" class="text-input" id="typed-utterance-input" placeholder="e.g. Haan le liya / Yes" aria-label="Type your response" />
+            <button type="button" class="btn btn-primary" id="btn-send-typed" style="width:auto; min-width:96px;">Send</button>
+          </div>
+        </div>
+
+        <!-- Today's Medicine Schedule Summary -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <span style="font-size:22px; font-weight:800;">Today's Doses</span>
+            <button type="button" class="demo-chip accent" id="btn-read-summary">Read Summary</button>
+          </div>
+          <div id="home-dose-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: CONFIRMATION / DISAMBIGUATION / SYMPTOM / EMERGENCY -->
+      <section class="screen" id="screen-confirm">
+        <div class="card" id="confirm-dynamic-card">
+          <p class="large-prompt" id="confirm-title">No active confirmation</p>
+          <p class="sub-text" id="confirm-body">When you confirm a dose, report a symptom, or need to pick between due medicines, it appears here.</p>
+          <div id="confirm-actions" style="display:flex; flex-direction:column; gap:12px; margin-top:14px;"></div>
+        </div>
+
+        <!-- 60s Undo mirrored on confirmation screen -->
+        <div class="undo-bar hidden" id="confirm-undo-bar">
+          <div>
+            <div style="font-weight:800; font-size:20px;" id="confirm-undo-label">Logged</div>
+            <div style="font-size:17px;" id="confirm-undo-timer">60s to undo</div>
+          </div>
+          <button type="button" class="undo-btn" id="btn-confirm-undo">Undo</button>
+        </div>
+
+        <button type="button" class="btn btn-outline" id="btn-back-home">Back to Patient Home</button>
+      </section>
+
+      <!-- SCREEN 3: CAREGIVER DASHBOARD -->
+      <section class="screen" id="screen-caregiver">
+        <div class="card">
+          <div style="font-size:24px; font-weight:800; margin-bottom:8px;">Caregiver Dashboard</div>
+          <div class="sub-text" id="cg-patient-line">Patient: Ramesh Sharma</div>
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:12px;">
+            <div style="background:var(--success-bg); padding:10px; border-radius:12px; text-align:center;">
+              <div style="font-size:26px; font-weight:800; color:var(--success);" id="cg-count-taken">0</div>
+              <div style="font-size:16px; font-weight:700;">Taken</div>
+            </div>
+            <div style="background:var(--warning-bg); padding:10px; border-radius:12px; text-align:center;">
+              <div style="font-size:26px; font-weight:800; color:var(--warning);" id="cg-count-pending">0</div>
+              <div style="font-size:16px; font-weight:700;">Pending</div>
+            </div>
+            <div style="background:var(--danger-bg); padding:10px; border-radius:12px; text-align:center;">
+              <div style="font-size:26px; font-weight:800; color:var(--danger);" id="cg-count-missed">0</div>
+              <div style="font-size:16px; font-weight:700;">Missed</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Today's Dose Status List -->
+        <div class="card">
+          <div style="font-size:22px; font-weight:800; margin-bottom:10px;">Today's Dose Log</div>
+          <div id="cg-dose-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+
+        <!-- Simulated Caregiver Message Screen -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span style="font-size:22px; font-weight:800;">Caregiver Alerts (Phone)</span>
+            <button type="button" class="demo-chip" id="btn-retry-alerts">Retry Pending</button>
+          </div>
+          <div id="cg-alert-feed" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: MEDICINE SETUP -->
+      <section class="screen" id="screen-setup">
+        <div class="disclaimer-box">
+          This app does not replace medical advice from a doctor.
+        </div>
+
+        <div class="card">
+          <div style="font-size:24px; font-weight:800; margin-bottom:12px;">Patient &amp; Caregiver Setup</div>
+          <div class="form-group">
+            <label class="field-label" for="setup-patient-name">Patient Name</label>
+            <input type="text" class="text-input" id="setup-patient-name" value="Ramesh" />
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="setup-language">Primary Language</label>
+            <select class="select-input" id="setup-language">
+              <option value="hi">Hindi (हिन्दी)</option>
+              <option value="hinglish">Hinglish (Hindi + English)</option>
+              <option value="en">English (India)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="setup-caregiver-name">Caregiver Name</label>
+            <input type="text" class="text-input" id="setup-caregiver-name" value="Priya (Daughter)" />
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="setup-caregiver-phone">Caregiver Phone</label>
+            <input type="tel" class="text-input" id="setup-caregiver-phone" value="+91 98765 43210" />
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-save-profile">Save Patient Profile</button>
+        </div>
+
+        <div class="card">
+          <div style="font-size:24px; font-weight:800; margin-bottom:12px;">Add Medicine</div>
+          <div class="form-group">
+            <label class="field-label" for="med-name-input">Medicine Name</label>
+            <input type="text" class="text-input" id="med-name-input" placeholder="e.g. Metformin / मेटफॉर्मिन" />
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="med-dose-input">Dose</label>
+            <input type="text" class="text-input" id="med-dose-input" placeholder="e.g. 500mg / 1 tablet" />
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="med-times-input">Times (comma separated, 24h)</label>
+            <input type="text" class="text-input" id="med-times-input" value="08:00, 20:00" />
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="med-food-input">Take with Food?</label>
+            <select class="select-input" id="med-food-input">
+              <option value="With food">With food</option>
+              <option value="Before food">Before food</option>
+              <option value="Anytime">Anytime</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-success" id="btn-add-med">Add Medicine</button>
+        </div>
+
+        <div class="card">
+          <div style="font-size:22px; font-weight:800; margin-bottom:10px;">Configured Medicines</div>
+          <div id="setup-med-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Mic Button (visible on Patient Home & Confirm screens) -->
+    <div class="mic-dock" id="mic-dock">
+      <button type="button" class="mic-btn" id="btn-mic">
+        <span id="mic-icon">&#127908;</span>
+        <span id="mic-label">Tap to Speak</span>
+      </button>
+    </div>
+
+    <div class="toast-msg hidden" id="toast-msg"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'voicemeds_state_v1';
+
+      // =========================================================================
+      // 1. ACCENT & MULTILINGUAL SYNONYM DICTIONARY (Hindi, Hinglish, English +
+      //    Bihari, Punjabi, Marathi, South Indian regional phrasings)
+      // =========================================================================
+      var SYNONYMS = {
+        yes: [
+          'yes', 'yeah', 'yep', 'yup', 'taken', 'took', 'i took it', "i've taken it",
+          'done', 'completed', 'ok', 'okay', 'haan', 'ha', 'han', 'hanji', 'haanji',
+          'ji', 'ji haan', 'le liya', 'le li', 'le liya hai', 'liya', 'li', 'kha liya',
+          'khali', 'kha li', 'ho gaya', 'ho gyi', 'dawai le li', 'goli le li',
+          // Hindi Devanagari
+          'हाँ', 'हां', 'जी', 'ले लिया', 'ले ली', 'खा लिया', 'खा ली', 'हो गया', 'पी लिया',
+          // Bihari
+          'le leli', 'kha leli', 'ho gail', 'babua', 'le lihe', 'kha lihe',
+          // Punjabi
+          'lai layi', 'lai laya', 'le litta', 'kha layi', 'khaa layi', 'chhak layi',
+          // Marathi
+          'ho', 'ghetli', 'ghetla', 'ghetle', 'zali', 'jhali', 'goli ghetli',
+          // South Indian English / Hindi / transliterated
+          'eduthen', 'theeskunnanu', 'thogondini', 'took the tablet', 'already took'
+        ],
+        no: [
+          'no', 'nope', 'not yet', 'not taken', 'later', 'remind me later', 'wait',
+          'nahi', 'nahin', 'nai', 'na', 'abhi nahi', 'baad mein', 'thodi der baad',
+          'नहीं', 'अभी नहीं', 'बाद में', 'ना', 'नै',
+          // Regional
+          'naahi', 'nai leli', 'nahi litta', 'nahi ghetli', 'illa', 'ledu'
+        ],
+        tookOne: [
+          'i took one', 'took one', 'only one', 'one medicine', 'just one',
+          'ek liya', 'ek li', 'ek goli li', 'ek dawai li', 'sirf ek',
+          'एक लिया', 'एक ली', 'एक गोली', 'सिर्फ एक'
+        ],
+        symptom: [
+          'dizzy', 'dizziness', 'feel dizzy', 'i feel dizzy', 'lightheaded', 'vertigo',
+          'nausea', 'vomit', 'headache', 'weak', 'weakness', 'fever', 'pain',
+          'chakkar', 'sir ghum', 'sir ghoom', 'ghabrahat', 'kamzori', 'ulti', 'bukhar',
+          'चक्कर', 'सिर घूम', 'कमजोरी', 'घबराहट', 'उल्टी', 'बुखार', 'तबीयत ठीक नहीं'
+        ],
+        emergency: [
+          'chest pain', "can't breathe", 'cannot breathe', 'cant breathe', 'shortness of breath',
+          'fainted', 'faint', 'unconscious', 'heart attack', 'bleeding', 'emergency',
+          'seene mein dard', 'chhati mein dard', 'saans nahi', 'saans phool', 'behosh',
+          'सीने में दर्द', 'छाती में दर्द', 'सांस नहीं', 'साँस', 'बेहोश', 'दिल'
+        ],
+        summary: [
+          'summary', "today's summary", 'tell me today', 'report', 'what did i take',
+          'aaj ka hisab', 'aaj ki dawa', 'aaj kitni dawa', 'hisab',
+          'आज का हिसाब', 'आज की दवा', 'सारांश', 'रिपोर्ट'
+        ]
+      };
+
+      // =========================================================================
+      // 2. LEVENSHTEIN FUZZY MATCHING (Edit distance <= 2 for mixed languages)
+      // =========================================================================
+      function levenshtein(a, b) {
+        a = (a || '').toLowerCase();
+        b = (b || '').toLowerCase();
+        var m = a.length, n = b.length;
+        if (m === 0) return n;
+        if (n === 0) return m;
+        var dp = [];
+        for (var i = 0; i <= m; i++) {
+          dp[i] = [i];
+        }
+        for (var j = 0; j <= n; j++) {
+          dp[0][j] = j;
+        }
+        for (var i = 1; i <= m; i++) {
+          for (var j = 1; j <= n; j++) {
+            var cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            dp[i][j] = Math.min(
+              dp[i - 1][j] + 1,
+              dp[i][j - 1] + 1,
+              dp[i - 1][j - 1] + cost
+            );
+          }
+        }
+        return dp[m][n];
+      }
+
+      // Phonetic/transliteration aliases for common Indian medicine names
+      var MED_TRANSLITERATIONS = {
+        'metformin': ['मेटफॉर्मिन', 'metformine', 'matformin', 'metfarmin', 'metphormin'],
+        'amlodipine': ['एम्लोडिपाइन', 'amlodipin', 'amlodepine', 'amlodipene'],
+        'atorvastatin': ['एटोरवास्टेटिन', 'atorvastatine', 'atorva'],
+        'ecosprin': ['इकोस्प्रिन', 'ecosprine', 'ekosprin'],
+        'telmisartan': ['टेल्मिसार्टन', 'telma', 'telmisarten']
+      };
+
+      function matchMedicineInText(text, medicines) {
+        var clean = (text || '').toLowerCase().trim();
+        var words = clean.split(/[\s,।.!?]+/).filter(Boolean);
+        var bestMed = null;
+        var bestDist = 99;
+
+        medicines.forEach(function (med) {
+          var targets = [med.name.toLowerCase()];
+          var baseWord = med.name.toLowerCase().split(/\s+/)[0];
+          targets.push(baseWord);
+          if (MED_TRANSLITERATIONS[baseWord]) {
+            targets = targets.concat(MED_TRANSLITERATIONS[baseWord]);
+          }
+          targets.forEach(function (t) {
+            if (clean.indexOf(t) !== -1) {
+              bestMed = med;
+              bestDist = 0;
+            } else {
+              words.forEach(function (w) {
+                if (w.length >= 4 && t.length >= 4) {
+                  var d = levenshtein(w, t);
+                  if (d <= 2 && d < bestDist) {
+                    bestDist = d;
+                    bestMed = med;
+                  }
+                }
+              });
+            }
+          });
+        });
+        return bestMed ? { med: bestMed, distance: bestDist } : null;
+      }
+
+      // =========================================================================
+      // 3. STATE MANAGEMENT & LOCALSTORAGE
+      // =========================================================================
+      function todayKey() {
+        var d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function defaultState() {
+        return {
+          patientName: 'Ramesh',
+          language: 'hi',
+          caregiverName: 'Priya (Daughter)',
+          caregiverPhone: '+91 98765 43210',
+          medicines: [
+            { id: 'med_1', name: 'Metformin', dose: '500mg', times: ['08:00', '20:00'], food: 'With food' },
+            { id: 'med_2', name: 'Amlodipine', dose: '5mg', times: ['08:00'], food: 'Anytime' }
+          ],
+          doses: [],
+          alerts: [],
+          symptoms: [],
+          offline: false,
+          lastDate: todayKey()
+        };
+      }
+
+      function buildDosesFromMeds(meds) {
+        var list = [];
+        meds.forEach(function (m) {
+          m.times.forEach(function (t) {
+            var hour = parseInt(t.split(':')[0], 10);
+            var period = hour < 12 ? 'morning' : (hour < 17 ? 'afternoon' : 'evening');
+            list.push({
+              id: m.id + '_' + t,
+              medId: m.id,
+              medName: m.name,
+              dose: m.dose,
+              time: t,
+              period: period,
+              food: m.food,
+              status: 'pending', // pending | snoozed | taken | missed
+              loggedAt: null,
+              snoozedCount: 0,
+              missedAlerted: false
+            });
+          });
+        });
+        list.sort(function (a, b) { return a.time.localeCompare(b.time); });
+        return list;
+      }
+
+      function loadState() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (!parsed.doses || parsed.doses.length === 0 || parsed.lastDate !== todayKey()) {
+              parsed.doses = buildDosesFromMeds(parsed.medicines || defaultState().medicines);
+              parsed.lastDate = todayKey();
+            }
+            return parsed;
+          }
+        } catch (e) {
+          // Fallback to in-memory state if localStorage is blocked
+        }
+        var def = defaultState();
+        def.doses = buildDosesFromMeds(def.medicines);
+        return def;
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota / sandbox restrictions
+        }
+      }
+
+      var state = loadState();
+      var runtime = {
+        activeScreen: 'home',
+        listening: false,
+        recognition: null,
+        maxTimer: null,
+        silenceTimer: null,
+        noiseFailCount: 0,
+        pendingContext: null, // { type: 'disambiguate'|'misheard'|'duplicate'|'symptom_since', doseId, candidates }
+        activeDoseId: null,
+        undoData: null,
+        undoInterval: null,
+        lastUtteranceLang: state.language
+      };
+
+      // =========================================================================
+      // 4. LOCALIZATION & SPEECH SYNTHESIS (TTS)
+      // =========================================================================
+      function detectUtteranceLang(text) {
+        if (/[\u0900-\u097F]/.test(text)) return 'hi';
+        var lower = text.toLowerCase();
+        if (/\b(haan|nahi|le liya|kha liya|chakkar|abhi|goli|dawai|ghetli|leli)\b/.test(lower)) return 'hinglish';
+        return state.language || 'en';
+      }
+
+      function formatPhrase(key, vars, lang) {
+        var L = lang || state.language || 'en';
+        var v = vars || {};
+        var dict = {
+          pleaseSpeak: {
+            hi: 'कृपया बोलें',
+            hinglish: 'Please speak. Boliye.',
+            en: 'Please speak'
+          },
+          reminder: {
+            hi: 'नमस्ते ' + v.name + '। ' + v.med + ', ' + v.dose + ' का समय हो गया है। क्या आपने दवाई ले ली?',
+            hinglish: 'Hello ' + v.name + '. ' + v.med + ', ' + v.dose + ' ka time ho gaya hai. Kya aapne le li?',
+            en: 'Hello ' + v.name + '. It is time for ' + v.med + ', ' + v.dose + '. Have you taken it?'
+          },
+          done: {
+            hi: 'ठीक है, ' + v.med + ' हो गई।',
+            hinglish: 'Okay, ' + v.med + ' ho gayi.',
+            en: 'Okay, ' + v.med + ' is done.'
+          },
+          whichOne: {
+            hi: 'कौन सी? ' + v.a + ' या ' + v.b + '?',
+            hinglish: 'Kaun si? ' + v.a + ' ya ' + v.b + '?',
+            en: 'Which one? ' + v.a + ' or ' + v.b + '?'
+          },
+          snooze: {
+            hi: 'कोई बात नहीं। मैं 30 मिनट बाद फिर याद दिलाऊंगी।',
+            hinglish: 'No problem. Main 30 minutes baad phir yaad dilaungi.',
+            en: "No problem. I'll remind you in 30 minutes."
+          },
+          sinceWhen: {
+            hi: 'कब से ऐसा लग रहा है?',
+            hinglish: 'Kab se aisa lag raha hai?',
+            en: 'Since when?'
+          },
+          talkDoctor: {
+            hi: 'कृपया अपने डॉक्टर से बात करें। मैंने ' + v.cg + ' को बता दिया है।',
+            hinglish: 'Please talk to your doctor. Maine ' + v.cg + ' ko notify kar diya hai.',
+            en: 'Please talk to your doctor.'
+          },
+          emergency: {
+            hi: 'तुरंत 112 पर कॉल करें!',
+            hinglish: 'Turant 112 par call karein!',
+            en: 'Call 112 right away'
+          },
+          noise: {
+            hi: 'मुझे सुनाई नहीं दिया। कृपया फिर से बोलें।',
+            hinglish: "I didn't hear that. Please phir se boliye.",
+            en: "I didn't hear that. Please say it again."
+          },
+          misheard: {
+            hi: 'क्या आपने ' + v.med + ' ली? हाँ या नहीं?',
+            hinglish: 'Kya aapne ' + v.med + ' li? Haan ya nahi?',
+            en: 'Did you take ' + v.med + '? Yes or no?'
+          },
+          duplicate: {
+            hi: 'क्या आपने यह दवाई दोबारा ली?',
+            hinglish: 'Kya aapne yeh dawai dobara li?',
+            en: 'Did you take this again?'
+          }
+        };
+        return (dict[key] && dict[key][L]) ? dict[key][L] : (dict[key] ? dict[key].en : '');
+      }
+
+      function speak(text, lang) {
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            var utter = new SpeechSynthesisUtterance(text);
+            var targetLang = (lang === 'hi' || /[\u0900-\u097F]/.test(text)) ? 'hi-IN' : 'en-IN';
+            utter.lang = targetLang;
+            utter.rate = 0.92;
+            window.speechSynthesis.speak(utter);
+          }
+        } catch (e) {
+          // Speech synthesis unsupported in headless environment
+        }
+      }
+
+      // =========================================================================
+      // 5. CAREGIVER ALERTS & 3X RETRY / OFFLINE QUEUE
+      // =========================================================================
+      function dispatchCaregiverAlert(message, severity) {
+        var alertObj = {
+          id: 'al_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          message: message,
+          severity: severity || 'missed', // missed | symptom | emergency | info
+          createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          retries: 0,
+          maxRetries: 3,
+          status: state.offline ? 'queued' : 'delivered'
+        };
+        state.alerts.unshift(alertObj);
+        saveState();
+        if (state.offline) {
+          attemptAlertRetries();
+        }
+        renderAll();
+      }
+
+      function attemptAlertRetries() {
+        var changed = false;
+        state.alerts.forEach(function (al) {
+          if (al.status === 'queued' || al.status === 'retrying') {
+            if (!state.offline) {
+              al.status = 'delivered';
+              changed = true;
+            } else if (al.retries < al.maxRetries) {
+              al.retries += 1;
+              al.status = al.retries >= al.maxRetries ? 'failed_offline' : 'retrying';
+              changed = true;
+            }
+          }
+        });
+        if (changed) {
+          saveState();
+          renderAll();
+        }
+      }
+
+      function toggleOffline(forceValue) {
+        state.offline = typeof forceValue === 'boolean' ? forceValue : !state.offline;
+        saveState();
+        if (state.offline) {
+          showToast('Offline. Your record is saved');
+        } else {
+          // Sync queued logs & retry caregiver alerts up to 3 times
+          state.alerts.forEach(function (al) {
+            if (al.status !== 'delivered') {
+              al.retries = Math.min(al.retries + 1, 3);
+              al.status = 'delivered';
+            }
+          });
+          saveState();
+          showToast('Back online — records synced & caregiver alerts delivered');
+        }
+        renderAll();
+      }
+
+      // =========================================================================
+      // 6. DOSE ACTIONS, 60s UNDO, 2-HOUR MISSED ESCALATION
+      // =========================================================================
+      function getActiveDueDose() {
+        var pending = state.doses.filter(function (d) { return d.status === 'pending' || d.status === 'snoozed'; });
+        if (runtime.activeDoseId) {
+          var found = state.doses.find(function (d) { return d.id === runtime.activeDoseId; });
+          if (found) return found;
+        }
+        return pending[0] || state.doses[0] || null;
+      }
+
+      function startUndoTimer(doseId, prevStatus, prevLoggedAt, label) {
+        if (runtime.undoInterval) clearInterval(runtime.undoInterval);
+        runtime.undoData = {
+          doseId: doseId,
+          prevStatus: prevStatus,
+          prevLoggedAt: prevLoggedAt,
+          label: label,
+          secondsLeft: 60
+        };
+        updateUndoUI();
+        runtime.undoInterval = setInterval(function () {
+          if (!runtime.undoData) {
+            clearInterval(runtime.undoInterval);
+            return;
+          }
+          runtime.undoData.secondsLeft -= 1;
+          if (runtime.undoData.secondsLeft <= 0) {
+            runtime.undoData = null;
+            clearInterval(runtime.undoInterval);
+          }
+          updateUndoUI();
+        }, 1000);
+      }
+
+      function performUndo() {
+        if (!runtime.undoData) return;
+        var u = runtime.undoData;
+        var dose = state.doses.find(function (d) { return d.id === u.doseId; });
+        if (dose) {
+          dose.status = u.prevStatus;
+          dose.loggedAt = u.prevLoggedAt;
+          saveState();
+        }
+        runtime.undoData = null;
+        if (runtime.undoInterval) clearInterval(runtime.undoInterval);
+        setTranscript('Undo tapped', 'Undid last action. Dose restored.');
+        showToast('Last logged action undone');
+        renderAll();
+      }
+
+      function markDoseTaken(dose, lang, isDuplicateConfirmed) {
+        var prevStatus = dose.status;
+        var prevLoggedAt = dose.loggedAt;
+        dose.status = 'taken';
+        dose.loggedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        runtime.noiseFailCount = 0;
+        runtime.pendingContext = null;
+        saveState();
+
+        var msg = formatPhrase('done', { med: dose.medName }, lang);
+        setTranscript(runtime.lastUtteranceText || 'Confirmed', msg);
+        speak(msg, lang);
+        startUndoTimer(dose.id, prevStatus, prevLoggedAt, dose.medName + ' marked taken');
+
+        showConfirmCard('success', 'Taken: ' + dose.medName + ' (' + dose.dose + ')', msg + ' Logged at ' + dose.loggedAt + (state.offline ? ' (Offline. Your record is saved)' : ''), [
+          { label: 'Back to Home', cls: 'btn-primary', onClick: function () { switchScreen('home'); } }
+        ]);
+        switchScreen('confirm');
+        renderAll();
+      }
+
+      function snoozeDose(dose, lang) {
+        dose.status = 'snoozed';
+        dose.snoozedCount += 1;
+        runtime.noiseFailCount = 0;
+        runtime.pendingContext = null;
+        saveState();
+
+        var msg = formatPhrase('snooze', {}, lang);
+        setTranscript(runtime.lastUtteranceText || 'Not yet', msg);
+        speak(msg, lang);
+
+        showConfirmCard('warning', 'Snoozed for 30 Minutes', msg, [
+          { label: 'Back to Home', cls: 'btn-primary', onClick: function () { switchScreen('home'); } }
+        ]);
+        switchScreen('confirm');
+        renderAll();
+      }
+
+      function simulateTwoHoursMissed() {
+        var target = state.doses.find(function (d) { return d.status === 'pending' || d.status === 'snoozed'; });
+        if (!target) {
+          showToast('No pending doses left to mark missed');
+          return;
+        }
+        target.status = 'missed';
+        target.missedAlerted = true;
+        saveState();
+        var alertMsg = state.patientName + " did not take this " + target.period + "'s " + target.medName + '.';
+        dispatchCaregiverAlert(alertMsg, 'missed');
+        setTranscript('2 hours elapsed (no response)', 'Marked ' + target.medName + ' as missed. Caregiver alerted.');
+        showToast('Missed dose alert sent to ' + state.caregiverName);
+        renderAll();
+      }
+
+      // =========================================================================
+      // 7. VOICE INTENT ENGINE (NLU + FALLBACKS)
+      // =========================================================================
+      function matchesAny(text, list) {
+        var lower = (text || '').toLowerCase();
+        return list.some(function (phrase) {
+          return lower.indexOf(phrase.toLowerCase()) !== -1;
+        });
+      }
+
+      function processUtterance(rawText, confidence) {
+        var text = (rawText || '').trim();
+        var lang = detectUtteranceLang(text);
+        runtime.lastUtteranceLang = lang;
+        runtime.lastUtteranceText = text;
+
+        // 1. Noise / Low confidence check (< 0.55)
+        if (!text || (typeof confidence === 'number' && confidence < 0.55)) {
+          handleUnclearInput(text || '(inaudible)', lang);
+          return;
+        }
+
+        // 2. EMERGENCY ALWAYS TAKES PRIORITY
+        if (matchesAny(text, SYNONYMS.emergency)) {
+          runtime.noiseFailCount = 0;
+          runtime.pendingContext = null;
+          var emMsg = formatPhrase('emergency', {}, lang);
+          setTranscript(text, emMsg);
+          speak(emMsg, lang);
+          dispatchCaregiverAlert('URGENT: ' + state.patientName + ' reported "' + text + '". Call immediately!', 'emergency');
+          showConfirmCard('danger', 'EMERGENCY — Call 112 Right Away', 'VoiceMeds heard: "' + text + '". Urgent alert sent to ' + state.caregiverName + '.', [
+            { label: 'CALL 112 NOW', cls: 'btn-danger', href: 'tel:112' },
+            { label: 'Call Caregiver (' + state.caregiverPhone + ')', cls: 'btn-outline', href: 'tel:' + state.caregiverPhone.replace(/\s+/g, '') }
+          ]);
+          switchScreen('confirm');
+          return;
+        }
+
+        // 3. Pending Multi-turn Context (Symptom "Since when?", Disambiguation, Misheard, Duplicate)
+        if (runtime.pendingContext) {
+          var ctx = runtime.pendingContext;
+          if (ctx.type === 'symptom_since') {
+            state.symptoms.push({ symptom: ctx.symptom, since: text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+            saveState();
+            runtime.pendingContext = null;
+            var docMsg = formatPhrase('talkDoctor', { cg: state.caregiverName }, lang);
+            setTranscript(text, docMsg);
+            speak(docMsg, lang);
+            dispatchCaregiverAlert(state.patientName + ' reported "' + ctx.symptom + '" (since: "' + text + '").', 'symptom');
+            showConfirmCard('warning', 'Please Talk to Your Doctor', 'Symptom logged: "' + ctx.symptom + '" (since ' + text + '). ' + state.caregiverName + ' has been notified.', [
+              { label: 'Back to Home', cls: 'btn-primary', onClick: function () { switchScreen('home'); } }
+            ]);
+            switchScreen('confirm');
+            return;
+          }
+          if (ctx.type === 'duplicate') {
+            if (matchesAny(text, SYNONYMS.yes)) {
+              var dupDose = state.doses.find(function (d) { return d.id === ctx.doseId; });
+              if (dupDose) markDoseTaken(dupDose, lang, true);
+              return;
+            }
+            if (matchesAny(text, SYNONYMS.no)) {
+              runtime.pendingContext = null;
+              setTranscript(text, 'Okay, not logged again.');
+              speak('Okay', lang);
+              switchScreen('home');
+              return;
+            }
+          }
+          if (ctx.type === 'misheard') {
+            var mDose = state.doses.find(function (d) { return d.id === ctx.doseId; });
+            if (matchesAny(text, SYNONYMS.yes) && mDose) {
+              markDoseTaken(mDose, lang);
+              return;
+            }
+            if (matchesAny(text, SYNONYMS.no) && mDose) {
+              snoozeDose(mDose, lang);
+              return;
+            }
+          }
+          if (ctx.type === 'disambiguate') {
+            var matchedCand = matchMedicineInText(text, ctx.candidates.map(function (c) { return { id: c.id, name: c.medName }; }));
+            if (matchedCand) {
+              var chosen = state.doses.find(function (d) { return d.id === matchedCand.med.id; });
+              if (chosen) {
+                markDoseTaken(chosen, lang);
+                return;
+              }
+            }
+          }
+        }
+
+        // 4. Symptom Detection ("I feel dizzy")
+        if (matchesAny(text, SYNONYMS.symptom)) {
+          runtime.noiseFailCount = 0;
+          var askSince = formatPhrase('sinceWhen', {}, lang);
+          runtime.pendingContext = { type: 'symptom_since', symptom: text };
+          setTranscript(text, askSince);
+          speak(askSince, lang);
+          showConfirmCard('warning', askSince, 'You said: "' + text + '". Tap the mic or type since when (e.g. "Since morning").', [
+            { label: 'Since this morning', cls: 'btn-primary', onClick: function () { processUtterance('Since this morning', 1); } },
+            { label: 'Just now', cls: 'btn-outline', onClick: function () { processUtterance('Just now', 1); } }
+          ]);
+          switchScreen('confirm');
+          return;
+        }
+
+        // 5. Today's Summary
+        if (matchesAny(text, SYNONYMS.summary)) {
+          runtime.noiseFailCount = 0;
+          var takenList = state.doses.filter(function (d) { return d.status === 'taken'; }).map(function (d) { return d.medName; });
+          var missedList = state.doses.filter(function (d) { return d.status === 'missed'; }).map(function (d) { return d.medName; });
+          var sumText = 'Today: ' + takenList.length + ' taken' + (takenList.length ? ' (' + takenList.join(', ') + ')' : '') +
+            ', ' + missedList.length + ' missed' + (missedList.length ? ' (' + missedList.join(', ') + ')' : '') + '.';
+          setTranscript(text, sumText);
+          speak(sumText, lang);
+          return;
+        }
+
+        // 6. Several Medicines Due ("I took one")
+        var pendingDoses = state.doses.filter(function (d) { return d.status === 'pending' || d.status === 'snoozed'; });
+        if (matchesAny(text, SYNONYMS.tookOne) && pendingDoses.length >= 2) {
+          runtime.noiseFailCount = 0;
+          var a = pendingDoses[0], b = pendingDoses[1];
+          var q = formatPhrase('whichOne', { a: a.medName, b: b.medName }, lang);
+          runtime.pendingContext = { type: 'disambiguate', candidates: [a, b] };
+          setTranscript(text, q);
+          speak(q, lang);
+          showConfirmCard('default', q, 'Tap the medicine you took, or speak its name:', [
+            { label: a.medName + ' (' + a.dose + ')', cls: 'btn-primary', onClick: function () { markDoseTaken(a, lang); } },
+            { label: b.medName + ' (' + b.dose + ')', cls: 'btn-primary', onClick: function () { markDoseTaken(b, lang); } }
+          ]);
+          switchScreen('confirm');
+          return;
+        }
+
+        // 7. Specific Medicine Mentioned (Fuzzy Match <= 2)
+        var medMatch = matchMedicineInText(text, state.medicines);
+        var isYes = matchesAny(text, SYNONYMS.yes);
+        var isNo = matchesAny(text, SYNONYMS.no);
+
+        if (medMatch) {
+          var targetDose = state.doses.find(function (d) { return d.medId === medMatch.med.id && (d.status === 'pending' || d.status === 'snoozed'); }) ||
+            state.doses.find(function (d) { return d.medId === medMatch.med.id; });
+          if (targetDose) {
+            // Duplicate Check!
+            if (targetDose.status === 'taken') {
+              var dupQ = formatPhrase('duplicate', {}, lang);
+              runtime.pendingContext = { type: 'duplicate', doseId: targetDose.id };
+              setTranscript(text, dupQ);
+              speak(dupQ, lang);
+              showConfirmCard('warning', dupQ, targetDose.medName + ' was already logged at ' + targetDose.loggedAt + '.', [
+                { label: 'Yes, log again', cls: 'btn-warning', onClick: function () { markDoseTaken(targetDose, lang, true); } },
+                { label: 'No, cancel', cls: 'btn-outline', onClick: function () { runtime.pendingContext = null; switchScreen('home'); } }
+              ]);
+              switchScreen('confirm');
+              return;
+            }
+            if (isNo) {
+              snoozeDose(targetDose, lang);
+              return;
+            }
+            if (isYes) {
+              markDoseTaken(targetDose, lang);
+              return;
+            }
+            // Mentioned medicine without clear yes/no -> ask before logging
+            var misQ = formatPhrase('misheard', { med: targetDose.medName }, lang);
+            runtime.pendingContext = { type: 'misheard', doseId: targetDose.id };
+            setTranscript(text, misQ);
+            speak(misQ, lang);
+            showConfirmCard('warning', misQ, 'Please confirm before we log:', [
+              { label: 'Yes, I took it', cls: 'btn-success', onClick: function () { markDoseTaken(targetDose, lang); } },
+              { label: 'No, not yet', cls: 'btn-outline', onClick: function () { snoozeDose(targetDose, lang); } }
+            ]);
+            switchScreen('confirm');
+            return;
+          }
+        }
+
+        // 8. Clear Yes or No for Active Due Dose
+        var activeDose = getActiveDueDose();
+        if (isYes && activeDose) {
+          if (activeDose.status === 'taken') {
+            var dupQ2 = formatPhrase('duplicate', {}, lang);
+            runtime.pendingContext = { type: 'duplicate', doseId: activeDose.id };
+            setTranscript(text, dupQ2);
+            speak(dupQ2, lang);
+            showConfirmCard('warning', dupQ2, activeDose.medName + ' is already logged today.', [
+              { label: 'Yes, log again', cls: 'btn-warning', onClick: function () { markDoseTaken(activeDose, lang, true); } },
+              { label: 'No, cancel', cls: 'btn-outline', onClick: function () { runtime.pendingContext = null; switchScreen('home'); } }
+            ]);
+            switchScreen('confirm');
+            return;
+          }
+          markDoseTaken(activeDose, lang);
+          return;
+        }
+
+        if (isNo && activeDose) {
+          snoozeDose(activeDose, lang);
+          return;
+        }
+
+        // 9. Unknown / Ambiguous Input -> Noise / Misheard Handler
+        handleUnclearInput(text, lang);
+      }
+
+      function handleUnclearInput(text, lang) {
+        runtime.noiseFailCount += 1;
+        var noiseMsg = formatPhrase('noise', {}, lang);
+        setTranscript(text, noiseMsg);
+        speak(noiseMsg, lang);
+
+        if (runtime.noiseFailCount >= 2) {
+          var activeDose = getActiveDueDose();
+          var btns = [];
+          if (activeDose) {
+            btns.push({ label: 'YES — Took ' + activeDose.medName, cls: 'btn-success', onClick: function () { markDoseTaken(activeDose, lang); } });
+            btns.push({ label: 'NO — Remind Later', cls: 'btn-warning', onClick: function () { snoozeDose(activeDose, lang); } });
+          }
+          state.medicines.forEach(function (m) {
+            var d = state.doses.find(function (x) { return x.medId === m.id && x.status !== 'taken'; }) ||
+              state.doses.find(function (x) { return x.medId === m.id; });
+            if (d) {
+              btns.push({ label: 'Log ' + m.name + ' (' + m.dose + ')', cls: 'btn-outline', onClick: function () { markDoseTaken(d, lang); } });
+            }
+          });
+          showConfirmCard('warning', 'Tap an Option Below', "Speech wasn't clear twice. No dose was logged. Please tap:", btns);
+          switchScreen('confirm');
+        }
+      }
+
+      // =========================================================================
+      // 8. WEB SPEECH API (8s MAX, 1.5s SILENCE STOP, hi-IN / en-IN)
+      // =========================================================================
+      var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      function startListening() {
+        if (runtime.listening) {
+          stopListening();
+          return;
+        }
+        var promptSpeak = formatPhrase('pleaseSpeak', {}, state.language);
+        speak(promptSpeak, state.language);
+
+        if (!SpeechRec) {
+          setTranscript('Mic tapped (Web Speech API unavailable here)', 'Type below or use Demo / Test chips above.');
+          document.getElementById('typed-utterance-input').focus();
+          return;
+        }
+
+        try {
+          var rec = new SpeechRec();
+          rec.lang = state.language === 'en' ? 'en-IN' : 'hi-IN';
+          rec.interimResults = true;
+          rec.continuous = true;
+          rec.maxAlternatives = 1;
+
+          var finalTranscript = '';
+          var bestConfidence = 0.9;
+
+          function resetSilenceTimer() {
+            if (runtime.silenceTimer) clearTimeout(runtime.silenceTimer);
+            runtime.silenceTimer = setTimeout(function () {
+              stopListening();
+            }, 1500);
+          }
+
+          rec.onstart = function () {
+            runtime.listening = true;
+            updateMicUI();
+            setTranscript('Listening...', 'Speak now (stops after 1.5s silence or 8s)');
+            resetSilenceTimer();
+            runtime.maxTimer = setTimeout(function () {
+              stopListening();
+            }, 8000);
+          };
+
+          rec.onresult = function (event) {
+            resetSilenceTimer();
+            var interim = '';
+            for (var i = event.resultIndex; i < event.results.length; i++) {
+              var res = event.results[i];
+              if (res.isFinal) {
+                finalTranscript += res[0].transcript + ' ';
+                if (typeof res[0].confidence === 'number' && res[0].confidence > 0) {
+                  bestConfidence = res[0].confidence;
+                }
+              } else {
+                interim += res[0].transcript;
+              }
+            }
+            document.getElementById('transcript-user').textContent = (finalTranscript + interim).trim() || 'Listening...';
+          };
+
+          rec.onerror = function () {
+            stopListening(true);
+          };
+
+          rec.onend = function () {
+            runtime.listening = false;
+            if (runtime.maxTimer) clearTimeout(runtime.maxTimer);
+            if (runtime.silenceTimer) clearTimeout(runtime.silenceTimer);
+            updateMicUI();
+            if (finalTranscript.trim()) {
+              processUtterance(finalTranscript.trim(), bestConfidence);
+            }
+          };
+
+          runtime.recognition = rec;
+          rec.start();
+        } catch (e) {
+          runtime.listening = false;
+          updateMicUI();
+          document.getElementById('typed-utterance-input').focus();
+        }
+      }
+
+      function stopListening(aborted) {
+        if (runtime.maxTimer) clearTimeout(runtime.maxTimer);
+        if (runtime.silenceTimer) clearTimeout(runtime.silenceTimer);
+        if (runtime.recognition && runtime.listening) {
+          try {
+            if (aborted) runtime.recognition.abort();
+            else runtime.recognition.stop();
+          } catch (e) {}
+        }
+        runtime.listening = false;
+        updateMicUI();
+      }
+
+      // =========================================================================
+      // 9. UI RENDERING & SCREEN NAVIGATION
+      // =========================================================================
+      function switchScreen(name) {
+        runtime.activeScreen = name;
+        document.querySelectorAll('.screen').forEach(function (el) {
+          el.classList.toggle('active', el.id === 'screen-' + name);
+        });
+        document.querySelectorAll('.nav-tab').forEach(function (el) {
+          el.classList.toggle('active', el.getAttribute('data-screen') === name);
+        });
+        var dock = document.getElementById('mic-dock');
+        dock.classList.toggle('hidden', name === 'caregiver' || name === 'setup');
+      }
+
+      function showConfirmCard(variant, title, body, buttons) {
+        var card = document.getElementById('confirm-dynamic-card');
+        card.className = 'card';
+        if (variant === 'success') card.classList.add('card-success');
+        else if (variant === 'danger') card.classList.add('card-danger');
+        else if (variant === 'warning') card.classList.add('card-warning');
+
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-body').textContent = body;
+        var container = document.getElementById('confirm-actions');
+        container.innerHTML = '';
+
+        (buttons || []).forEach(function (b) {
+          if (b.href) {
+            var a = document.createElement('a');
+            a.className = 'btn ' + (b.cls || 'btn-primary');
+            a.href = b.href;
+            a.textContent = b.label;
+            container.appendChild(a);
+          } else {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn ' + (b.cls || 'btn-primary');
+            btn.textContent = b.label;
+            btn.addEventListener('click', b.onClick);
+            container.appendChild(btn);
+          }
+        });
+      }
+
+      function setTranscript(userText, appText) {
+        document.getElementById('transcript-user').textContent = userText;
+        document.getElementById('transcript-app').textContent = appText;
+      }
+
+      function updateMicUI() {
+        var btn = document.getElementById('btn-mic');
+        var lbl = document.getElementById('mic-label');
+        btn.classList.toggle('listening', runtime.listening);
+        lbl.textContent = runtime.listening ? 'Listening... Tap to Stop' : 'Tap to Speak';
+      }
+
+      function updateUndoUI() {
+        var bar1 = document.getElementById('undo-bar');
+        var bar2 = document.getElementById('confirm-undo-bar');
+        if (!runtime.undoData) {
+          bar1.classList.add('hidden');
+          bar2.classList.add('hidden');
+          return;
+        }
+        bar1.classList.remove('hidden');
+        bar2.classList.remove('hidden');
+        document.getElementById('undo-label').textContent = runtime.undoData.label;
+        document.getElementById('confirm-undo-label').textContent = runtime.undoData.label;
+        var t = runtime.undoData.secondsLeft + 's left to undo';
+        document.getElementById('undo-timer').textContent = t;
+        document.getElementById('confirm-undo-timer').textContent = t;
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById('toast-msg');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(runtime.toastTimer);
+        runtime.toastTimer = setTimeout(function () {
+          el.classList.add('hidden');
+        }, 3200);
+      }
+
+      function renderAll() {
+        // Header & Patient Info
+        document.getElementById('header-patient-sub').textContent = state.patientName + ' (' + state.language.toUpperCase() + ')';
+        document.getElementById('cg-patient-line').textContent = 'Patient: ' + state.patientName + ' | Caregiver: ' + state.caregiverName;
+
+        // Offline Banner
+        var offlineBanner = document.getElementById('offline-banner');
+        offlineBanner.classList.toggle('hidden', !state.offline);
+        var queuedCount = state.alerts.filter(function (a) { return a.status !== 'delivered'; }).length;
+        document.getElementById('sync-queue-count').textContent = (queuedCount === 1 ? '1 alert queued' : queuedCount + ' alerts queued');
+
+        // Active Due Card on Home
+        var due = getActiveDueDose();
+        if (due) {
+          document.getElementById('home-due-med').textContent = due.medName + ' ' + due.dose;
+          document.getElementById('home-due-food').textContent = due.food;
+          document.getElementById('home-due-badge').textContent = due.time + ' (' + due.status.toUpperCase() + ')';
+          document.getElementById('home-due-badge').className = 'badge ' + (due.status === 'taken' ? 'badge-taken' : (due.status === 'missed' ? 'badge-missed' : 'badge-pending'));
+          document.getElementById('home-due-prompt').textContent = formatPhrase('reminder', {
+            name: state.patientName,
+            med: due.medName,
+            dose: due.dose
+          }, state.language);
+        }
+
+        // Home Dose List
+        var homeList = document.getElementById('home-dose-list');
+        homeList.innerHTML = '';
+        state.doses.forEach(function (d) {
+          var row = document.createElement('div');
+          row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:12px; border:2px solid var(--border); border-radius:14px; gap:10px;';
+          var left = document.createElement('div');
+          left.innerHTML = '<div style="font-weight:800; font-size:22px;">' + d.medName + ' ' + d.dose + '</div>' +
+            '<div style="font-size:18px; color:var(--muted);">' + d.time + ' · ' + d.food + (d.loggedAt ? ' · Logged ' + d.loggedAt : '') + '</div>';
+          var badge = document.createElement('span');
+          badge.className = 'badge ' + (d.status === 'taken' ? 'badge-taken' : (d.status === 'missed' ? 'badge-missed' : 'badge-pending'));
+          badge.textContent = d.status === 'taken' ? 'Taken' : (d.status === 'missed' ? 'Missed' : (d.status === 'snoozed' ? 'Snoozed' : 'Pending'));
+          row.appendChild(left);
+          row.appendChild(badge);
+          homeList.appendChild(row);
+        });
+
+        // Caregiver Counts & List
+        var takenN = state.doses.filter(function (d) { return d.status === 'taken'; }).length;
+        var pendingN = state.doses.filter(function (d) { return d.status === 'pending' || d.status === 'snoozed'; }).length;
+        var missedN = state.doses.filter(function (d) { return d.status === 'missed'; }).length;
+        document.getElementById('cg-count-taken').textContent = String(takenN);
+        document.getElementById('cg-count-pending').textContent = String(pendingN);
+        document.getElementById('cg-count-missed').textContent = String(missedN);
+
+        var navBadge = document.getElementById('caregiver-missed-badge');
+        navBadge.textContent = String(missedN);
+        navBadge.classList.toggle('hidden', missedN === 0);
+
+        var cgList = document.getElementById('cg-dose-list');
+        cgList.innerHTML = homeList.innerHTML;
+
+        // Caregiver Alert Feed
+        var feed = document.getElementById('cg-alert-feed');
+        feed.innerHTML = '';
+        if (state.alerts.length === 0) {
+          feed.innerHTML = '<div class="sub-text">No alerts yet today. All quiet.</div>';
+        } else {
+          state.alerts.forEach(function (al) {
+            var item = document.createElement('div');
+            item.className = 'alert-msg ' + (al.severity === 'symptom' ? 'symptom' : (al.severity === 'info' ? 'info' : ''));
+            item.innerHTML = '<div style="font-weight:800; font-size:20px;">' + al.message + '</div>' +
+              '<div class="alert-meta"><span>' + al.createdAt + '</span><span>Status: ' + al.status.toUpperCase() + ' (Retries: ' + al.retries + '/' + al.maxRetries + ')</span></div>';
+            feed.appendChild(item);
+          });
+        }
+
+        // Setup Medicine List
+        var setupList = document.getElementById('setup-med-list');
+        setupList.innerHTML = '';
+        state.medicines.forEach(function (m) {
+          var item = document.createElement('div');
+          item.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:12px; border:2px solid var(--border); border-radius:14px; gap:10px;';
+          var info = document.createElement('div');
+          info.innerHTML = '<div style="font-weight:800; font-size:22px;">' + m.name + ' (' + m.dose + ')</div>' +
+            '<div style="font-size:18px; color:var(--muted);">' + m.times.join(', ') + ' · ' + m.food + '</div>';
+          var delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'demo-chip warn';
+          delBtn.textContent = 'Remove';
+          delBtn.addEventListener('click', function () {
+            state.medicines = state.medicines.filter(function (x) { return x.id !== m.id; });
+            state.doses = buildDosesFromMeds(state.medicines);
+            saveState();
+            renderAll();
+          });
+          item.appendChild(info);
+          item.appendChild(delBtn);
+          setupList.appendChild(item);
+        });
+
+        // Speech API support note
+        if (!SpeechRec) {
+          document.getElementById('speech-support-note').textContent = 'Web Speech unavailable in this browser — type below or use Demo chips:';
+        }
+      }
+
+      // =========================================================================
+      // 10. DEMO FLOW & EVENT LISTENERS
+      // =========================================================================
+      function runDemoFlow() {
+        state.doses = buildDosesFromMeds(state.medicines);
+        state.alerts = [];
+        state.offline = false;
+        saveState();
+        switchScreen('home');
+        renderAll();
+        showToast('Demo Step 1: Morning dose logged by voice');
+        setTimeout(function () {
+          processUtterance('हाँ मैंने दवाई ले ली', 0.95);
+        }, 700);
+        setTimeout(function () {
+          showToast('Demo Step 2: Evening dose missed (+2h check)');
+          simulateTwoHoursMissed();
+        }, 2800);
+        setTimeout(function () {
+          showToast('Demo Step 3: Caregiver sees missed alert');
+          switchScreen('caregiver');
+        }, 4600);
+      }
+
+      document.getElementById('btn-toggle-demo').addEventListener('click', function () {
+        document.getElementById('demo-drawer').classList.toggle('hidden');
+      });
+
+      document.querySelectorAll('.nav-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          switchScreen(tab.getAttribute('data-screen'));
+        });
+      });
+
+      document.getElementById('btn-mic').addEventListener('click', startListening);
+      document.getElementById('btn-undo').addEventListener('click', performUndo);
+      document.getElementById('btn-confirm-undo').addEventListener('click', performUndo);
+      document.getElementById('btn-back-home').addEventListener('click', function () { switchScreen('home'); });
+
+      document.getElementById('btn-send-typed').addEventListener('click', function () {
+        var inp = document.getElementById('typed-utterance-input');
+        if (inp.value.trim()) {
+          processUtterance(inp.value.trim(), 0.95);
+          inp.value = '';
+        }
+      });
+
+      document.getElementById('typed-utterance-input').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          document.getElementById('btn-send-typed').click();
+        }
+      });
+
+      document.getElementById('btn-play-reminder').addEventListener('click', function () {
+        var due = getActiveDueDose();
+        if (!due) return;
+        var phrase = formatPhrase('reminder', { name: state.patientName, med: due.medName, dose: due.dose }, state.language);
+        setTranscript('Reminder played', phrase);
+        speak(phrase, state.language);
+      });
+
+      document.getElementById('btn-read-summary').addEventListener('click', function () {
+        processUtterance("Tell me today's summary", 1.0);
+      });
+
+      document.getElementById('btn-run-demo').addEventListener('click', runDemoFlow);
+      document.getElementById('btn-sim-reminder').addEventListener('click', function () {
+        switchScreen('home');
+        document.getElementById('btn-play-reminder').click();
+      });
+      document.getElementById('btn-sim-2hr').addEventListener('click', simulateTwoHoursMissed);
+      document.getElementById('btn-toggle-offline').addEventListener('click', function () { toggleOffline(); });
+      document.getElementById('btn-reset-day').addEventListener('click', function () {
+        state.doses = buildDosesFromMeds(state.medicines);
+        state.alerts = [];
+        runtime.noiseFailCount = 0;
+        runtime.pendingContext = null;
+        saveState();
+        renderAll();
+        showToast("Today's doses reset");
+      });
+
+      document.getElementById('btn-retry-alerts').addEventListener('click', function () {
+        attemptAlertRetries();
+        showToast('Retried queued caregiver alerts');
+      });
+
+      document.querySelectorAll('#accent-chips .demo-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var utt = chip.getAttribute('data-utterance');
+          var conf = chip.getAttribute('data-lowconf') ? 0.3 : 0.95;
+          switchScreen('home');
+          processUtterance(utt, conf);
+        });
+      });
+
+      document.getElementById('btn-save-profile').addEventListener('click', function () {
+        state.patientName = document.getElementById('setup-patient-name').value.trim() || 'Patient';
+        state.language = document.getElementById('setup-language').value;
+        state.caregiverName = document.getElementById('setup-caregiver-name').value.trim() || 'Caregiver';
+        state.caregiverPhone = document.getElementById('setup-caregiver-phone').value.trim() || '+91 98765 43210';
+        saveState();
+        renderAll();
+        showToast('Patient profile saved');
+      });
+
+      document.getElementById('btn-add-med').addEventListener('click', function () {
+        var name = document.getElementById('med-name-input').value.trim();
+        var dose = document.getElementById('med-dose-input').value.trim() || '1 tablet';
+        var timesRaw = document.getElementById('med-times-input').value.trim() || '08:00';
+        var food = document.getElementById('med-food-input').value;
+        if (!name) {
+          showToast('Please enter a medicine name');
+          return;
+        }
+        var times = timesRaw.split(',').map(function (t) { return t.trim(); }).filter(Boolean);
+        state.medicines.push({
+          id: 'med_' + Date.now(),
+          name: name,
+          dose: dose,
+          times: times,
+          food: food
+        });
+        state.doses = buildDosesFromMeds(state.medicines);
+        saveState();
+        document.getElementById('med-name-input').value = '';
+        document.getElementById('med-dose-input').value = '';
+        renderAll();
+        showToast('Added ' + name);
+      });
+
+      // Initialize inputs from state
+      document.getElementById('setup-patient-name').value = state.patientName;
+      document.getElementById('setup-language').value = state.language;
+      document.getElementById('setup-caregiver-name').value = state.caregiverName;
+      document.getElementById('setup-caregiver-phone').value = state.caregiverPhone;
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
